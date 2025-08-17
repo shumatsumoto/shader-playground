@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shader Playground</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1a1a1a;
+            color: #ffffff;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            background: #2a2a2a;
+            padding: 10px 20px;
+            border-bottom: 1px solid #444;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            color: #66d9ff;
+        }
+        
+        .container {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 60px);
+        }
+        
+        .editor-panel {
+            width: 33%;
+            background: #1e1e1e;
+            border-right: 1px solid #444;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .inputs-panel {
+            width: 17%;
+            background: #1a1a1a;
+            border-right: 1px solid #444;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .inputs-header {
+            background: #2a2a2a;
+            padding: 10px;
+            border-bottom: 1px solid #444;
+        }
+        
+        .inputs-title {
+            color: #cccccc;
+            font-size: 14px;
+        }
+        
+        .inputs-container {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-label {
+            display: block;
+            color: #aaa;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+        
+        .input-control {
+            width: 100%;
+            background: #2a2a2a;
+            border: 1px solid #444;
+            color: #fff;
+            padding: 5px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+        
+        .input-control:focus {
+            outline: none;
+            border-color: #007acc;
+        }
+        
+        .range-input {
+            width: 100%;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 4px;
+            background: #444;
+            border-radius: 2px;
+            outline: none;
+        }
+        
+        .range-input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #007acc;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .range-input::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: #007acc;
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .range-value {
+            font-size: 11px;
+            color: #888;
+            margin-top: 3px;
+        }
+        
+        .color-input {
+            width: 100%;
+            height: 30px;
+            border: 1px solid #444;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        
+        .editor-header {
+            background: #2a2a2a;
+            padding: 10px;
+            border-bottom: 1px solid #444;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .editor-title {
+            color: #cccccc;
+            font-size: 14px;
+        }
+        
+        .compile-button {
+            background: #007acc;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .compile-button:hover {
+            background: #005a9e;
+        }
+        
+        .editor {
+            flex: 1;
+            position: relative;
+        }
+        
+        #code-editor {
+            width: 100%;
+            height: 100%;
+            background: #1e1e1e;
+            color: #cccccc;
+            border: none;
+            outline: none;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.4;
+            resize: none;
+            tab-size: 4;
+        }
+        
+        .preview-panel {
+            width: 50%;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .preview-header {
+            background: #2a2a2a;
+            padding: 10px;
+            border-bottom: 1px solid #444;
+        }
+        
+        .preview-title {
+            color: #cccccc;
+            font-size: 14px;
+        }
+        
+        .preview-container {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        #canvas {
+            max-width: 100%;
+            max-height: 100%;
+            border: 1px solid #444;
+        }
+        
+        .error-panel {
+            background: #2a1a1a;
+            border-top: 1px solid #660000;
+            padding: 10px;
+            color: #ff6666;
+            font-size: 12px;
+            min-height: 40px;
+            display: none;
+        }
+        
+        .info-panel {
+            background: #2a2a2a;
+            padding: 10px;
+            border-top: 1px solid #444;
+            font-size: 12px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎨 Shader Playground</h1>
+    </div>
+    
+    <div class="container">
+        <div class="editor-panel">
+            <div class="editor-header">
+                <span class="editor-title">Fragment Shader</span>
+                <button class="compile-button" onclick="compileShader()">コンパイル & 実行</button>
+            </div>
+            <div class="editor">
+                <textarea id="code-editor" placeholder="Fragment shaderのコードをここに入力してください..."></textarea>
+            </div>
+            <div class="error-panel" id="error-panel"></div>
+        </div>
+        
+        <div class="inputs-panel">
+            <div class="inputs-header">
+                <span class="inputs-title">Shader Inputs</span>
+            </div>
+            <div class="inputs-container" id="inputs-container">
+                <div class="input-group">
+                    <label class="input-label">カスタムuniformが見つかりません</label>
+                    <small style="color: #666; font-size: 11px;">シェーダーをコンパイルすると、カスタムuniform変数が自動的に検出され、ここにコントロールが表示されます。</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="preview-panel">
+            <div class="preview-header">
+                <span class="preview-title">プレビュー</span>
+            </div>
+            <div class="preview-container">
+                <canvas id="canvas" width="512" height="512"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <script src="shader-engine.js"></script>
+</body>
+</html>
